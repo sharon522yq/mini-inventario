@@ -54,6 +54,15 @@ test('validación por campo impide peticiones con valores inválidos', async () 
   assert.equal(peticiones.length, 0);
 });
 
+test('validación rechaza un SKU con U+200B antes de enviar peticiones', async () => {
+  const { repo, peticiones } = preparar();
+  const entrada = { ...datos, sku: `${datos.sku}\u200B` };
+  for (const operacion of [() => repo.crearProducto(entrada), () => repo.editarProducto(fila.id, entrada)]) {
+    await assert.rejects(operacion, error => Boolean(error.errores?.sku));
+  }
+  assert.equal(peticiones.length, 0);
+});
+
 test('integer máximo se acepta y campos obligatorios se informan juntos', async () => {
   const { repo, peticiones } = preparar();
   await repo.crearProducto({ ...datos, cantidad: 2147483647, minimo: '2147483647' });

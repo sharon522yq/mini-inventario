@@ -23,6 +23,9 @@ function validar(datos) {
   const sku = typeof datos.sku === 'string' ? datos.sku.trim() : '';
   if (!errores.nombre && !nombre) errores.nombre = 'Nombre: escribe el nombre del producto.';
   if (!errores.sku && !sku) errores.sku = 'SKU: escribe un código para el producto.';
+  if (!errores.sku && !/^[A-Za-z0-9._-]+$/.test(sku)) {
+    errores.sku = 'SKU: usa solo letras, números, guion (-), guion bajo (_) o punto (.).';
+  }
   const resultado = { nombre, sku };
   for (const [campo, etiqueta] of [['cantidad', 'Cantidad'], ['minimo', 'Cantidad mínima']]) {
     const valor = datos[campo];
@@ -52,6 +55,7 @@ function traducirError(error) {
     const reglas = {
       productos_nombre_no_vacio: ['nombre', 'Nombre: este campo es obligatorio.'],
       productos_sku_no_vacio: ['sku', 'SKU: este campo es obligatorio.'],
+      productos_sku_caracteres_validos: ['sku', 'SKU: usa solo letras, números, guion (-), guion bajo (_) o punto (.).'],
       productos_cantidad_no_negativa: ['cantidad', 'Cantidad: introduce un entero igual o mayor que cero.'],
       productos_minimo_no_negativo: ['minimo', 'Cantidad mínima: introduce un entero igual o mayor que cero.']
     };
