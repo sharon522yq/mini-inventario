@@ -37,12 +37,19 @@ export const test = base.extend({
       sku: `E2E-${randomUUID()}`,
       nombre: 'Producto de prueba Playwright',
       creacionIntentada: false,
+      skusExtra: [],
     };
     try {
       await use(producto);
     } finally {
       // Se activa ANTES de enviar el formulario, incluso si la respuesta se pierde.
-      if (producto.creacionIntentada) await limpiarProducto(producto.sku);
+      if (producto.creacionIntentada) {
+        const resultados = await Promise.allSettled(
+          [producto.sku, ...producto.skusExtra].map(sku => limpiarProducto(sku)),
+        );
+        const fallo = resultados.find(resultado => resultado.status === 'rejected');
+        if (fallo) throw fallo.reason;
+      }
     }
   }, { timeout: 90_000 }],
 });
